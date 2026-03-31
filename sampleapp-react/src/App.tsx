@@ -1,0 +1,76 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { createTheme, ThemeProvider } from '@mui/material/styles';
+import CssBaseline from '@mui/material/CssBaseline';
+import { AuthProvider } from './contexts/AuthContext';
+import { LoadingProvider } from './contexts/LoadingContext';
+import { GlobalLoader } from './components/GlobalLoader';
+import { AuthGuard } from './components/guards/AuthGuard';
+import { Header } from './components/Header';
+import { HomePage } from './pages/HomePage';
+import { UsersPage } from './pages/UsersPage';
+import { ProfilePage } from './pages/ProfilePage';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { LoadingDemoPage } from './pages/LoadingDemoPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { ServerErrorPage } from './pages/ServerErrorPage';
+import { setLoadingCallback } from './api/client';
+import { useLoading } from './contexts/LoadingContext';
+
+const theme = createTheme({
+  palette: {
+    primary: { main: '#3f51b5' },
+  },
+});
+
+const LoadingBridge = () => {
+  const { setLoading } = useLoading();
+  useEffect(() => {
+    setLoadingCallback(setLoading);
+  }, [setLoading]);
+  return null;
+};
+
+function App() {
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <LoadingProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <LoadingBridge />
+            <GlobalLoader message="Загрузка..." />
+            <Header />
+            <Routes>
+              {/* Публичные маршруты */}
+              <Route path="/" element={<HomePage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/loading-demo" element={<LoadingDemoPage />} />
+              
+              {/* Защищенные маршруты */}
+              <Route path="/users" element={
+                <AuthGuard>
+                  <UsersPage />
+                </AuthGuard>
+              } />
+              <Route path="/profile/:id" element={
+                <AuthGuard>
+                  <ProfilePage />
+                </AuthGuard>
+              } />
+              
+              {/* Маршруты ошибок */}
+              <Route path="/404" element={<NotFoundPage />} />
+              <Route path="/500" element={<ServerErrorPage />} />
+              <Route path="*" element={<Navigate to="/404" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </LoadingProvider>
+    </ThemeProvider>
+  );
+}
+
+export default App;
