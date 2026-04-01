@@ -1,6 +1,7 @@
 using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Text;
+using System.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SampleApp.API.Dto;
@@ -18,6 +19,13 @@ public class UsersController : ControllerBase
     private readonly IUserRepository _repo;
     private readonly ITokenService _token;
     private HMACSHA256 hmac = new HMACSHA256();
+
+    [HttpGet("check-login")]
+    public ActionResult CheckLoginUnique([FromQuery] string login)
+    {
+        var exists = _repo.GetUsers().Any(u => u.Login == login);
+        return Ok(new { isUnique = !exists });
+    }
 
     public UsersController(IUserRepository repo, TokenService token)
     {
@@ -46,7 +54,7 @@ public class UsersController : ControllerBase
         }
 
         var createdUser = _repo.CreateUser(user);
-        return CreatedAtAction(nameof(GetUserById), new { id = createdUser.Id }, createdUser);
+        return Ok(createdUser);
     }
 
     //[Authorize]
