@@ -17,7 +17,7 @@ public class RolesController : ControllerBase
     }
 
     [HttpPost]
-    public ActionResult CreateRole(Role role)
+    public ActionResult CreateRole([FromBody] Role role)
     {
         var validator = new RoleValidator();
         var result = validator.Validate(role);
@@ -35,10 +35,20 @@ public class RolesController : ControllerBase
         return Ok(_repo.GetRoles());
     }
 
-    [HttpPut]
-    public ActionResult UpdateRole(Role role)
+    [HttpPut("{id}")]
+    public ActionResult UpdateRole(int id, [FromBody] Role role)
     {
-        return Ok(_repo.EditRole(role, role.Id));
+        if (id != role.Id)
+            return BadRequest("ID в маршруте не совпадает с ID роли");
+
+        var validator = new RoleValidator();
+        var result = validator.Validate(role);
+        if (!result.IsValid)
+        {
+            return BadRequest(result.Errors.First().ErrorMessage);
+        }
+
+        return Ok(_repo.EditRole(role, id));
     }
 
     [HttpGet("{id}")]

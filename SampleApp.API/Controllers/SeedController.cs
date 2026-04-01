@@ -27,6 +27,11 @@ namespace SampleApp.API.Controllers
         [HttpGet("generate")]
         public ActionResult SeedUsers()
         {
+            if (_token == null)
+                throw new InvalidOperationException("TokenService не инициализирован");
+            if (_db == null)
+                throw new InvalidOperationException("DbContext не инициализирован");
+
             using var hmac = new HMACSHA256();
 
             Faker<UserDto> _faker = new Faker<UserDto>("en")
@@ -35,12 +40,16 @@ namespace SampleApp.API.Controllers
 
             string GenerateLogin(Faker faker)
             {
-                return faker.Random.Word() + faker.Random.Number(3, 5);
+                return System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(
+                        faker.Random.Word()
+                    ) + faker.Random.Number(3, 5);
             }
 
             string GeneratePassword(Faker faker)
             {
-                return faker.Random.Word() + faker.Random.Number(3, 5);
+                return System.Globalization.CultureInfo.CurrentCulture.TextInfo.ToTitleCase(
+                        faker.Random.Word()
+                    ) + faker.Random.Number(3, 5);
             }
 
             var users = _faker.Generate(100).Where(u => u.Login.Length > 4 && u.Login.Length <= 10);
@@ -65,7 +74,15 @@ namespace SampleApp.API.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"{ex.InnerException!.Message}");
+                Console.WriteLine($"Ошибка при генерации пользователей: {ex.Message}");
+                if (ex.InnerException != null)
+                {
+                    Console.WriteLine($"Внутренняя ошибка: {ex.InnerException.Message}");
+                }
+                return StatusCode(
+                    500,
+                    new { error = ex.Message, inner = ex.InnerException?.Message }
+                );
             }
 
             return Ok(userToDb);

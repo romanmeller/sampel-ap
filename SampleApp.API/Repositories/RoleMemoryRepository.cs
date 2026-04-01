@@ -19,7 +19,7 @@ public class RolesMemoryRepository : IRoleRepository
         Roles.Remove(result);
         return true;
     }
- 
+
     public Role EditRole(Role role, int id)
     {
         var result = FindRoleById(id);
@@ -29,7 +29,7 @@ public class RolesMemoryRepository : IRoleRepository
 
     public Role FindRoleById(int id)
     {
-        var result = Roles.Where(u => u.Id == id).FirstOrDefault();
+        var result = Roles.FirstOrDefault(u => u.Id == id);
 
         if (result == null)
         {

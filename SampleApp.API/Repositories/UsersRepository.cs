@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.SqlTypes;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 using SampleApp.API.Data;
 using SampleApp.API.Entities;
 using SampleApp.API.Interfaces;
@@ -26,41 +27,50 @@ namespace SampleApp.API.Repositories
                 _db.SaveChanges();
                 return user;
             }
-            catch (SqlTypeException ex)
-            {
-                throw new SqlTypeException($"Ошибка SQL: {ex.Message}");
-            }
             catch (Exception ex)
             {
-                throw new Exception($"Ошибка: {ex.Message}");
+                throw new Exception($"Ошибка при создании пользователя: {ex.Message}");
             }
         }
 
         public bool DeleteUser(int id)
         {
-            throw new NotImplementedException();
+            var user = FindUserById(id);
+            _db.Users.Remove(user);
+            _db.SaveChanges();
+            return true;
         }
 
         public User EditUser(User user, int id)
         {
-            throw new NotImplementedException();
+            var existingUser = FindUserById(id);
+
+            // Обновляем только те поля, которые могут быть изменены
+            if (!string.IsNullOrEmpty(user.Name))
+                existingUser.Name = user.Name;
+            if (!string.IsNullOrEmpty(user.Login))
+                existingUser.Login = user.Login;
+
+            existingUser.UpdatedAt = DateTime.UtcNow;
+
+            _db.SaveChanges();
+            return existingUser;
         }
 
         public User FindUserById(int id)
         {
-            throw new NotImplementedException();
+            var user = _db.Users.FirstOrDefault(u => u.Id == id);
+            if (user == null)
+                throw new Exception($"Пользователь с id = {id} не найден");
+            return user;
         }
 
         public User FindUserByLogin(string login)
         {
-            var result = _db.Users.Where(u => u.Login == login).FirstOrDefault();
-
-            if (result == null)
-            {
-                throw new Exception($"Нет пользователя с логином = {login}");
-            }
-
-            return result;
+            var user = _db.Users.FirstOrDefault(u => u.Login == login);
+            if (user == null)
+                throw new Exception($"Пользователь с логином = {login} не найден");
+            return user;
         }
 
         public List<User> GetUsers()

@@ -1,8 +1,5 @@
-using System.Net.WebSockets;
 using System.Security.Cryptography;
 using System.Text;
-using System.Linq;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SampleApp.API.Dto;
 using SampleApp.API.Entities;
@@ -72,9 +69,9 @@ public class UsersController : ControllerBase
     }
 
     [HttpPut]
-    public ActionResult UpdateUser(User user)
+    public ActionResult UpdateUser(int id, User user)
     {
-        return Ok(_repo.EditUser(user, user.Id));
+        return Ok(_repo.EditUser(user, id));
     }
 
     [HttpGet("{id}")]
