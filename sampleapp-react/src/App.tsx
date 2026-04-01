@@ -10,6 +10,7 @@ import { Header } from './components/Header';
 import { HomePage } from './pages/HomePage';
 import { UsersPage } from './pages/UsersPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { EditProfilePage } from './pages/EditProfilePage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
 import { LoadingDemoPage } from './pages/LoadingDemoPage';
@@ -17,6 +18,7 @@ import { NotFoundPage } from './pages/NotFoundPage';
 import { ServerErrorPage } from './pages/ServerErrorPage';
 import { setLoadingCallback } from './api/client';
 import { useLoading } from './contexts/LoadingContext';
+import { TableDemoPage } from './pages/TableDemoPage';
 
 const theme = createTheme({
   palette: {
@@ -47,6 +49,7 @@ function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/table-demo" element={<TableDemoPage />} />
               <Route path="/loading-demo" element={<LoadingDemoPage />} />
               
               {/* Защищенные маршруты */}
@@ -55,9 +58,16 @@ function App() {
                   <UsersPage />
                 </AuthGuard>
               } />
+              
               <Route path="/profile/:id" element={
                 <AuthGuard>
                   <ProfilePage />
+                </AuthGuard>
+              } />
+              
+              <Route path="/profile/:id/edit" element={
+                <AuthGuard>
+                  <EditProfilePage />
                 </AuthGuard>
               } />
               

@@ -1,6 +1,14 @@
 import React, { useState } from 'react';
-import { AppBar, Toolbar, Typography, Button, Menu, MenuItem, Avatar, Chip, Box } from '@mui/material';
-import { Home, Users, LogIn, LogOut, User as UserIcon, Shield } from 'lucide-react';
+import { 
+  AppBar, Toolbar, Typography, Button, 
+  Menu, MenuItem, Avatar, Box, Divider,
+  IconButton, Tooltip
+} from '@mui/material';
+import { 
+  Home, Users, LogIn, LogOut, 
+  User as UserIcon, Settings, Edit,
+  Shield
+} from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -30,19 +38,46 @@ export const Header = () => {
     }
   };
 
+  const handleEditProfile = () => {
+    handleClose();
+    if (user) {
+      navigate(`/profile/${user.id}/edit`);
+    }
+  };
+
+  const handleSettings = () => {
+    handleClose();
+    navigate('/settings');
+  };
+
   return (
     <AppBar position="static">
       <Toolbar>
-        <Typography variant="h6" sx={{ flexGrow: 1 }}>
+        <Typography 
+          variant="h6" 
+          component="div" 
+          sx={{ flexGrow: 1, cursor: 'pointer' }}
+          onClick={() => navigate('/')}
+        >
           SampleApp
         </Typography>
 
-        <Button color="inherit" onClick={() => navigate('/')} startIcon={<Home size={20} />}>
+        <Button 
+          color="inherit" 
+          onClick={() => navigate('/')} 
+          startIcon={<Home size={20} />}
+          sx={{ mr: 1 }}
+        >
           Главная
         </Button>
 
         {user && (
-          <Button color="inherit" onClick={() => navigate('/users')} startIcon={<Users size={20} />}>
+          <Button 
+            color="inherit" 
+            onClick={() => navigate('/users')} 
+            startIcon={<Users size={20} />}
+            sx={{ mr: 1 }}
+          >
             Пользователи
           </Button>
         )}
@@ -50,35 +85,85 @@ export const Header = () => {
         {user ? (
           <>
             {token && (
-              <Chip 
-                icon={<Shield size={14} />}
-                label="JWT"
-                size="small"
-                sx={{ 
-                  mr: 2, 
-                  bgcolor: 'success.main',
-                  color: 'white',
-                  '& .MuiChip-icon': { color: 'white' }
-                }}
-              />
+              <Tooltip title="JWT токен активен">
+                <Shield size={20} color="#4caf50" style={{ marginRight: 8 }} />
+              </Tooltip>
             )}
             
-            <Button color="inherit" onClick={handleMenu} startIcon={<UserIcon size={20} />}>
-              {user.login}
-            </Button>
-            <Menu anchorEl={anchorEl} open={Boolean(anchorEl)} onClose={handleClose}>
+            <Tooltip title="Профиль">
+              <IconButton
+                onClick={handleMenu}
+                size="small"
+                sx={{ ml: 1 }}
+                aria-controls={Boolean(anchorEl) ? 'account-menu' : undefined}
+                aria-haspopup="true"
+                aria-expanded={Boolean(anchorEl) ? 'true' : undefined}
+              >
+                <Avatar sx={{ width: 32, height: 32, bgcolor: 'secondary.main' }}>
+                  {user.login.charAt(0).toUpperCase()}
+                </Avatar>
+              </IconButton>
+            </Tooltip>
+
+            <Menu
+              anchorEl={anchorEl}
+              id="account-menu"
+              open={Boolean(anchorEl)}
+              onClose={handleClose}
+              onClick={handleClose}
+              transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+              anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+              PaperProps={{
+                sx: {
+                  mt: 1.5,
+                  minWidth: 200,
+                  '& .MuiMenuItem-root': {
+                    px: 2,
+                    py: 1,
+                  },
+                },
+              }}
+            >
+              <Box sx={{ px: 2, py: 1 }}>
+                <Typography variant="subtitle2" noWrap>
+                  {user.name || user.login}
+                </Typography>
+                <Typography variant="body2" color="text.secondary" noWrap>
+                  @{user.login}
+                </Typography>
+              </Box>
+              
+              <Divider />
+              
               <MenuItem onClick={handleProfile}>
-                <UserIcon size={16} style={{ marginRight: 8 }} />
+                <UserIcon size={16} style={{ marginRight: 12 }} />
                 Профиль
               </MenuItem>
-              <MenuItem onClick={handleLogout}>
-                <LogOut size={16} style={{ marginRight: 8 }} />
+              
+              <MenuItem onClick={handleEditProfile}>
+                <Edit size={16} style={{ marginRight: 12 }} />
+                Редактировать
+              </MenuItem>
+              
+              <MenuItem onClick={handleSettings}>
+                <Settings size={16} style={{ marginRight: 12 }} />
+                Настройки
+              </MenuItem>
+              
+              <Divider />
+              
+              <MenuItem onClick={handleLogout} sx={{ color: 'error.main' }}>
+                <LogOut size={16} style={{ marginRight: 12 }} />
                 Выйти
               </MenuItem>
             </Menu>
           </>
         ) : (
-          <Button color="inherit" onClick={() => navigate('/login')} startIcon={<LogIn size={20} />}>
+          <Button 
+            color="inherit" 
+            onClick={() => navigate('/login')} 
+            startIcon={<LogIn size={20} />}
+          >
             Вход
           </Button>
         )}
