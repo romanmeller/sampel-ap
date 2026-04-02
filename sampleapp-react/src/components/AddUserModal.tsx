@@ -1,0 +1,172 @@
+import React, { useState } from 'react';
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  TextField,
+  Button,
+  Box,
+  Alert,
+  IconButton,
+  InputAdornment,
+  CircularProgress,
+} from '@mui/material';
+import { UserPlus, Eye, EyeOff, X } from 'lucide-react';
+
+type AddUserModalProps = {
+  open: boolean;
+  onClose: () => void;
+  onSave: (user: { login: string; password: string; name?: string }) => Promise<void>;
+};
+
+export const AddUserModal = ({ open, onClose, onSave }: AddUserModalProps) => {
+  const [formData, setFormData] = useState({
+    login: '',
+    password: '',
+    name: '',
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState('');
+
+  const validate = () => {
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.login.trim()) {
+      newErrors.login = 'Логин обязателен';
+    }
+    if (!formData.password.trim()) {
+      newErrors.password = 'Пароль обязателен';
+    }
+    if (formData.password && formData.password.length < 3) {
+      newErrors.password = 'Минимум 3 символа';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleChange = (field: keyof typeof formData) => (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    setFormData((prev) => ({ ...prev, [field]: e.target.value }));
+    if (errors[field]) {
+      setErrors((prev) => ({ ...prev, [field]: '' }));
+    }
+    if (serverError) {
+      setServerError('');
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!validate()) return;
+
+    try {
+      setLoading(true);
+      setServerError('');
+      await onSave(formData);
+      handleClose();
+    } catch (err: any) {
+      setServerError(err.message || 'Ошибка при создании пользователя');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleClose = () => {
+    if (!loading) {
+      setFormData({ login: '', password: '', name: '' });
+      setErrors({});
+      setServerError('');
+      onClose();
+    }
+  };
+
+  const isValid = formData.login.trim() && formData.password.trim() && formData.password.length >= 3;
+
+  return (
+    <Dialog open={open} onClose={handleClose} maxWidth="sm" fullWidth>
+      <DialogTitle>
+        <Box display="flex" alignItems="center" justifyContent="space-between">
+          <Box display="flex" alignItems="center" gap={1}>
+            <UserPlus size={24} />
+            <span>Создание пользователя</span>
+          </Box>
+          <IconButton onClick={handleClose} size="small" disabled={loading}>
+            <X size={20} />
+          </IconButton>
+        </Box>
+      </DialogTitle>
+
+      <DialogContent dividers>
+        <Box display="flex" flexDirection="column" gap={2} sx={{ mt: 1 }}>
+          {serverError && (
+            <Alert severity="error" onClose={() => setServerError('')}>
+              {serverError}
+            </Alert>
+          )}
+
+          <TextField
+            label="Имя (необязательно)"
+            fullWidth
+            value={formData.name}
+            onChange={handleChange('name')}
+            disabled={loading}
+          />
+
+          <TextField
+            label="Логин"
+            fullWidth
+            required
+            error={!!errors.login}
+            helperText={errors.login}
+            value={formData.login}
+            onChange={handleChange('login')}
+            disabled={loading}
+          />
+
+          <TextField
+            label="Пароль"
+            fullWidth
+            required
+            type={showPassword ? 'text' : 'password'}
+            error={!!errors.password}
+            helperText={errors.password}
+            value={formData.password}
+            onChange={handleChange('password')}
+            disabled={loading}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() => setShowPassword(!showPassword)}
+                    edge="end"
+                    disabled={loading}
+                  >
+                    {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+        </Box>
+      </DialogContent>
+
+      <DialogActions sx={{ p: 2, pt: 1 }}>
+        <Button onClick={handleClose} disabled={loading}>
+          Отмена
+        </Button>
+        <Button
+          onClick={handleSubmit}
+          variant="contained"
+          disabled={!isValid || loading}
+          startIcon={loading ? <CircularProgress size={18} /> : <UserPlus size={18} />}
+        >
+          {loading ? 'Сохранение...' : 'Создать'}
+        </Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
