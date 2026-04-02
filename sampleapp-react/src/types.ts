@@ -3,7 +3,7 @@ export type User = {
   name: string;
   login: string;
   password: string;
-  token: string; // JWT токен
+  token?: string; // JWT токен
 };
 
 export type LoginData = {
@@ -20,4 +20,17 @@ export type RegisterData = {
 export type AuthResponse = {
   token: string;
   user: User;
+};
+
+export type PaginatedResponse<T> = {
+  data: T[];
+  count: number;
+  pageNumber: number;
+  pageSize: number;
+  totalPages: number;
+};
+
+export type PaginationParams = {
+  pageNumber: number;
+  pageSize: number;
 };

@@ -23,6 +23,7 @@ import { SearchBar } from '../components/SearchBar';
 import { PaginationControls } from '../components/PaginationControls';
 import { ErrorMessage } from '../components/ErrorMessage';
 import { ButtonLoader } from '../components/ButtonLoader';
+import type { User } from '../types';
 
 export const UsersPage = () => {
   const {
@@ -118,8 +119,9 @@ export const UsersPage = () => {
         <UsersTable
           users={users}
           sortConfig={sortConfig}
-          onSort={requestSort}
-        />
+          onSort={requestSort} onDelete={function (user: User): void {
+            throw new Error('Function not implemented.');
+          } }        />
 
         {/* Пагинация */}
         {filteredCount > 0 && (

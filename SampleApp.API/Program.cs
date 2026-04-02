@@ -12,7 +12,7 @@ using SampleApp.API.Repositories;
 using SampleApp.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
-builder.WebHost.UseUrls("http://localhost:5003");
+// builder.WebHost.UseUrls("http://localhost:5003");
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IUserRepository, UsersRepository>();

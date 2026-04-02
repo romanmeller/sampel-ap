@@ -4,6 +4,7 @@ import { Box, Button, Alert } from '@mui/material';
 import { LogIn } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { FormInput } from './FormInput';
+import { ButtonLoader } from './ButtonLoader';
 
 type FormData = {
   login: string;
@@ -12,11 +13,14 @@ type FormData = {
 
 export const LoginForm = ({ onSuccess }: { onSuccess?: () => void }) => {
   const { login } = useAuth();
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  
-  const { register, handleSubmit, formState: { errors, touchedFields, isValid } } = useForm<FormData>({
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, touchedFields, isValid },
+  } = useForm<FormData>({
     mode: 'onChange',
   });
 
@@ -52,9 +56,8 @@ export const LoginForm = ({ onSuccess }: { onSuccess?: () => void }) => {
         <FormInput
           label="Логин"
           name="login"
-          value={watch('login')}
-          onChange={register('login', { validate: validateLogin }).onChange}
-          onBlur={register('login').onBlur}
+          register={register}
+          validation={validateLogin}
           error={errors.login?.message}
           touched={touchedFields.login}
           required
@@ -65,9 +68,8 @@ export const LoginForm = ({ onSuccess }: { onSuccess?: () => void }) => {
           label="Пароль"
           name="password"
           type="password"
-          value={watch('password')}
-          onChange={register('password', { validate: validatePassword }).onChange}
-          onBlur={register('password').onBlur}
+          register={register}
+          validation={validatePassword}
           error={errors.password?.message}
           touched={touchedFields.password}
           required
@@ -86,12 +88,4 @@ export const LoginForm = ({ onSuccess }: { onSuccess?: () => void }) => {
       </Box>
     </form>
   );
-};
-
-// Нужно добавить watch из react-hook-form
-import { useWatch } from 'react-hook-form';
-import { ButtonLoader } from './ButtonLoader';
-
-const watch = (name: string) => {
-  return useWatch({ name });
 };

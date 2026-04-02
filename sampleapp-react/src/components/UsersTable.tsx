@@ -13,20 +13,21 @@ import {
   Box,
   Chip,
 } from '@mui/material';
-import { Eye, Edit2, User as UserIcon, ChevronUp, ChevronDown } from 'lucide-react';
+import { Eye, Edit2, Trash2, User as UserIcon } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { type User } from '../types';
+import type { User } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { SortableTableHeader } from './SortableTableHeader';
-import { type SortConfig } from '../hooks/useSort';
+import type { SortConfig } from '../hooks/useSort';
 
 type UsersTableProps = {
   users: User[];
   sortConfig: SortConfig<User>;
   onSort: (field: keyof User) => void;
+  onDelete?: (user: User) => void;
 };
 
-export const UsersTable = ({ users, sortConfig, onSort }: UsersTableProps) => {
+export const UsersTable = ({ users, sortConfig, onSort, onDelete }: UsersTableProps) => {
   const navigate = useNavigate();
   const { user: currentUser } = useAuth();
 
@@ -59,7 +60,7 @@ export const UsersTable = ({ users, sortConfig, onSort }: UsersTableProps) => {
               direction={sortConfig.direction}
               onSort={onSort}
             />
-            <TableCell align="center" width={120}>Действия</TableCell>
+            <TableCell align="center" width={160}>Действия</TableCell>
           </TableRow>
         </TableHead>
         <TableBody>
@@ -108,13 +109,27 @@ export const UsersTable = ({ users, sortConfig, onSort }: UsersTableProps) => {
                     <Eye size={18} />
                   </IconButton>
                 </Tooltip>
+                
                 {currentUser?.id === user.id && (
                   <Tooltip title="Редактировать">
                     <IconButton
                       size="small"
                       onClick={() => navigate(`/profile/${user.id}/edit`)}
+                      sx={{ mr: 1 }}
                     >
                       <Edit2 size={18} />
+                    </IconButton>
+                  </Tooltip>
+                )}
+
+                {currentUser?.id !== user.id && onDelete && (
+                  <Tooltip title="Удалить">
+                    <IconButton
+                      size="small"
+                      onClick={() => onDelete(user)}
+                      color="error"
+                    >
+                      <Trash2 size={18} />
                     </IconButton>
                   </Tooltip>
                 )}

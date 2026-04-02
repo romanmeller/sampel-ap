@@ -1,14 +1,14 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { TextField, InputAdornment, IconButton } from '@mui/material';
 import { Eye, EyeOff } from 'lucide-react';
+import { type UseFormRegister } from 'react-hook-form';
 
 type FormInputProps = {
   label: string;
   name: string;
   type?: string;
-  value: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onBlur?: (event: React.FocusEvent<HTMLInputElement>) => void;
+  register: UseFormRegister<any>;
+  validation?: (value: string) => string | undefined;
   error?: string;
   touched?: boolean;
   required?: boolean;
@@ -19,9 +19,8 @@ export const FormInput = ({
   label,
   name,
   type = 'text',
-  value,
-  onChange,
-  onBlur,
+  register,
+  validation,
   error,
   touched,
   required,
@@ -34,26 +33,25 @@ export const FormInput = ({
 
   const endAdornment = isPassword ? (
     <InputAdornment position="end">
-      <IconButton onClick={() => setShowPassword(!showPassword)} edge="end">
+      <IconButton onClick={() => setShowPassword(!showPassword)} edge="end" disabled={disabled}>
         {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
       </IconButton>
     </InputAdornment>
   ) : null;
 
+  const registerOptions = validation ? { validate: validation } : {};
+
   return (
     <TextField
       fullWidth
       label={label}
-      name={name}
       type={fieldType}
-      value={value}
-      onChange={onChange}
-      onBlur={onBlur}
       error={touched && !!error}
       helperText={touched && error}
       required={required}
       disabled={disabled}
       InputProps={endAdornment ? { endAdornment } : undefined}
+      {...register(name, registerOptions)}
     />
   );
 };

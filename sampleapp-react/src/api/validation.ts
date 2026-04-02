@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:5197/api';
+const API_URL = 'http://localhost:5003/api';
 
 export const checkLoginUnique = async (login: string) => {
   try {

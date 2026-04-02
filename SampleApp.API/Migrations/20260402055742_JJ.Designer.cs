@@ -12,8 +12,8 @@ using SampleApp.API.Data;
 namespace SampleApp.API.Migrations
 {
     [DbContext(typeof(SampleAppContext))]
-    [Migration("20260401190721_FixRelations")]
-    partial class FixRelations
+    [Migration("20260402055742_JJ")]
+    partial class JJ
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

@@ -1,6 +1,10 @@
 import axios from 'axios';
+import { errorService } from '../services/error.service';
+import { authService } from '../services/auth.service';
 
-const API_URL = 'http://localhost:5197/api';
+export { authService };
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5003/api';
 
 let activeRequests = 0;
 let loadingCallback: ((loading: boolean) => void) | null = null;
@@ -15,7 +19,6 @@ const updateLoadingState = () => {
   }
 };
 
-// Функция для получения токена из localStorage
 const getToken = () => {
   const userStr = localStorage.getItem('user');
   if (userStr) {
@@ -32,18 +35,17 @@ const getToken = () => {
 export const apiClient = axios.create({
   baseURL: API_URL,
   headers: { 'Content-Type': 'application/json' },
+  timeout: 10000, // 10 секунд таймаут
 });
 
-// JWT интерцептор - добавляет токен к каждому запросу
+// Request interceptor
 apiClient.interceptors.request.use((config) => {
   const token = getToken();
-  
-  // Не добавляем токен для запросов авторизации
-  const isAuthRequest = config.url?.includes('/Users/Login') || config.url?.includes('/Users/Register');
+  const isAuthRequest = config.url?.includes('/Users/Login') || 
+                       config.url?.includes('/Users/Register');
   
   if (token && !isAuthRequest) {
     config.headers.Authorization = `Bearer ${token}`;
-    console.log('JWT токен добавлен к запросу');
   }
 
   activeRequests++;
@@ -51,6 +53,7 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
+// Response interceptor
 apiClient.interceptors.response.use(
   (response) => {
     activeRequests--;
@@ -61,12 +64,19 @@ apiClient.interceptors.response.use(
     activeRequests--;
     updateLoadingState();
 
-    // Если получили 401 - токен истек или недействителен
+    // Обрабатываем ошибку через сервис
+    errorService.handleError(error);
+
+    // Специальная обработка для 401
     if (error.response?.status === 401) {
-      console.log('Получена ошибка 401 Unauthorized');
-      // Можно автоматически выйти
-      localStorage.removeItem('user');
-      window.dispatchEvent(new Event('storage')); // Уведомляем другие вкладки
+      const isAuthRequest = error.config?.url?.includes('/Users/Login');
+      if (!isAuthRequest) {
+        // Токен истек - выходим
+        localStorage.removeItem('user');
+        window.dispatchEvent(new Event('storage'));
+        // Редирект на страницу входа (будет обработан в компонентах)
+        window.location.href = '/login?session=expired';
+      }
     }
 
     return Promise.reject(error);

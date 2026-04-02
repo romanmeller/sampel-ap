@@ -1,10 +1,13 @@
 import { Container, Typography, Box, Paper, Avatar, Button } from '@mui/material';
-import { Home, Users, Sparkles, LogIn, UserPlus, Loader2, Table2 } from 'lucide-react';
+import { Home, Users, Sparkles, LogIn, UserPlus, Loader2, Table2, Server, Bug } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../contexts/ThemeContext';
+import { Palette } from 'lucide-react';
 
 
 export const HomePage = () => {
+  useTheme();
   const { user, token } = useAuth();
   const navigate = useNavigate();
 
@@ -45,6 +48,30 @@ export const HomePage = () => {
               onClick={() => navigate('/table-demo')}
             >
               Демо таблицы
+            </Button>
+
+            <Button
+              variant="outlined"
+              startIcon={<Server size={20} />}
+              onClick={() => navigate('/users-server')}
+            >
+              Серверная пагинация
+            </Button>
+
+            <Button
+             variant="outlined"
+              color="error"
+              startIcon={<Bug size={20} />}
+             onClick={() => navigate('/error-demo')}
+            >
+              Демо ошибок
+            </Button>
+            <Button
+              variant="outlined"
+              startIcon={<Palette size={20} />}
+              onClick={() => navigate('/theme-settings')}
+            >
+              Настройки темы
             </Button>
           </Box>
         )}

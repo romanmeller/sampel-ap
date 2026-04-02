@@ -1,9 +1,21 @@
 import { apiClient } from './client';
-import { type User } from '../types';
+import type { User, PaginatedResponse, PaginationParams } from '../types';
 
 export const getUsers = async (): Promise<User[]> => {
   const response = await apiClient.get<User[]>('/Users');
   return response.data;
+};
+
+export const getUsersPaginated = async (
+  params: PaginationParams
+): Promise<PaginatedResponse<User>> => {
+  const { data } = await apiClient.get<PaginatedResponse<User>>('/Users/option', {
+    params: {
+      PageSize: params.pageSize,
+      PageNumber: params.pageNumber,
+    },
+  });
+  return data;
 };
 
 export const getUserById = async (id: number): Promise<User> => {

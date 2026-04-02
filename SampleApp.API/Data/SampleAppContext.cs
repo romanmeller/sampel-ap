@@ -23,7 +23,7 @@ namespace SampleApp.API.Data
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseNpgsql(
-                "Host=localhost;Port=5432;Database=sampleapp_db;Username=postgres;Password=order1488"
+                "Host=192.168.4.90;Port=5432;Database=06ip215;Username=06ip215;Password=06ip215"
             );
         }
 
